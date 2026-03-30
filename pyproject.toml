@@ -1,0 +1,14 @@
+[project]
+name = "comfyui-dpick-framerate-converter"
+version = "0.1.0"
+description = "ComfyUI custom nodes for video framerate conversion using FFmpeg"
+license = "MIT"
+requires-python = ">=3.10"
+
+[project.urls]
+Repository = "https://github.com/LaserDog80/24fps_to_25fps_converter"
+
+[tool.comfy]
+PublisherId = "laserdog80"
+DisplayName = "DPICK Framerate Converter"
+Icon = ""

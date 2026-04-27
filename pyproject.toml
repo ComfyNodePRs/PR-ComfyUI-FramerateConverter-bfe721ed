@@ -1,7 +1,7 @@
 [project]
-name = "comfyui-dpick-framerate-converter"
-version = "0.1.0"
-description = "ComfyUI custom nodes for video framerate conversion using FFmpeg"
+name = "comfyui-trope-tools-framerate-converter"
+version = "0.2.0"
+description = "Trope Tools — Framerate Converter. ComfyUI custom nodes that convert video framerates using FFmpeg, with drag-and-drop and native VIDEO type integration."
 license = "MIT"
 requires-python = ">=3.10"
 
@@ -10,5 +10,5 @@ Repository = "https://github.com/LaserDog80/24fps_to_25fps_converter"
 
 [tool.comfy]
 PublisherId = "laserdog80"
-DisplayName = "DPICK Framerate Converter"
+DisplayName = "Trope Tools — Framerate Converter"
 Icon = ""

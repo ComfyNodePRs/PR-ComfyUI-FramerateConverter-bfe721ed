@@ -7,6 +7,8 @@ the complete FFmpeg command. Supports all four conversion methods.
 
 from fractions import Fraction
 
+from ._ffmpeg import FFMPEG
+
 
 # Minterpolate quality presets
 _MINTERPOLATE_PRESETS = {
@@ -44,7 +46,7 @@ class DPICK_Plan_BuildCommand:
     RETURN_TYPES = ("STRING", "DPICK_CMD_LIST",)
     RETURN_NAMES = ("ffmpeg_command", "command_list",)
     FUNCTION = "execute"
-    CATEGORY = "DPICK/Plan"
+    CATEGORY = "Trope Tools/Framerate Converter/Plan"
 
     def execute(self, video_path, output_path, conversion_params,
                 audio_params=None, video_codec="libx264", crf=18,
@@ -94,7 +96,7 @@ class DPICK_Plan_BuildCommand:
 
         if audio_mode == "no_audio":
             return [
-                "ffmpeg", "-y", "-i", inp,
+                FFMPEG, "-y", "-i", inp,
                 "-filter_complex", f"[0:v]setpts={pts}*PTS[v]",
                 "-map", "[v]", "-an",
                 "-r", str(tgt_fps),
@@ -103,7 +105,7 @@ class DPICK_Plan_BuildCommand:
             ]
         elif audio_mode == "copy":
             return [
-                "ffmpeg", "-y", "-i", inp,
+                FFMPEG, "-y", "-i", inp,
                 "-filter_complex", f"[0:v]setpts={pts}*PTS[v]",
                 "-map", "[v]", "-map", "0:a",
                 "-r", str(tgt_fps),
@@ -111,21 +113,11 @@ class DPICK_Plan_BuildCommand:
                 "-c:a", "copy",
                 out,
             ]
-        elif audio_mode == "preserve_pitch":
+        else:  # preserve_pitch and allow_shift use the same shape;
+               # the audio_filter string from CalcAudio differs between them.
             filter_complex = f"[0:v]setpts={pts}*PTS[v];[0:a]{audio_filter}[a]"
             return [
-                "ffmpeg", "-y", "-i", inp,
-                "-filter_complex", filter_complex,
-                "-map", "[v]", "-map", "[a]",
-                "-r", str(tgt_fps),
-                "-c:v", vcodec, "-crf", str(crf), "-preset", preset,
-                "-c:a", acodec, "-b:a", abitrate,
-                out,
-            ]
-        else:  # allow_shift
-            filter_complex = f"[0:v]setpts={pts}*PTS[v];[0:a]{audio_filter}[a]"
-            return [
-                "ffmpeg", "-y", "-i", inp,
+                FFMPEG, "-y", "-i", inp,
                 "-filter_complex", filter_complex,
                 "-map", "[v]", "-map", "[a]",
                 "-r", str(tgt_fps),
@@ -136,7 +128,7 @@ class DPICK_Plan_BuildCommand:
 
     def _build_fps_filter(self, inp, out, tgt_fps, vcodec, crf, preset):
         return [
-            "ffmpeg", "-y", "-i", inp,
+            FFMPEG, "-y", "-i", inp,
             "-vf", f"fps={tgt_fps}",
             "-c:a", "copy",
             "-c:v", vcodec, "-crf", str(crf), "-preset", preset,
@@ -146,7 +138,7 @@ class DPICK_Plan_BuildCommand:
     def _build_framerate_blend(self, inp, out, tgt_fps, vcodec, crf, preset):
         filt = f"framerate=fps={tgt_fps}:interp_start=0:interp_end=255:scene=100"
         return [
-            "ffmpeg", "-y", "-i", inp,
+            FFMPEG, "-y", "-i", inp,
             "-vf", filt,
             "-c:a", "copy",
             "-c:v", vcodec, "-crf", str(crf), "-preset", preset,
@@ -164,7 +156,7 @@ class DPICK_Plan_BuildCommand:
             f"scd=fdiff"
         )
         return [
-            "ffmpeg", "-y", "-i", inp,
+            FFMPEG, "-y", "-i", inp,
             "-vf", filt,
             "-c:a", "copy",
             "-c:v", vcodec, "-crf", str(crf), "-preset", preset,

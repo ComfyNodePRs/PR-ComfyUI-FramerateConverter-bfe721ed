@@ -8,6 +8,8 @@ the target fps with a configurable tolerance (default ±0.001).
 import json
 import subprocess
 
+from ._ffmpeg import FFPROBE
+
 
 class DPICK_Check_VerifyFPS:
     """Verify output video framerate matches target."""
@@ -27,11 +29,11 @@ class DPICK_Check_VerifyFPS:
     RETURN_TYPES = ("BOOLEAN", "FLOAT", "STRING",)
     RETURN_NAMES = ("passed", "actual_fps", "message",)
     FUNCTION = "execute"
-    CATEGORY = "DPICK/Check"
+    CATEGORY = "Trope Tools/Framerate Converter/Check"
 
     def execute(self, video_path, target_fps, tolerance=0.001):
         cmd = [
-            "ffprobe",
+            FFPROBE,
             "-v", "error",
             "-print_format", "json",
             "-select_streams", "v:0",

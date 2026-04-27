@@ -30,7 +30,7 @@ class DPICK_Plan_CalcAudio:
     RETURN_TYPES = ("DPICK_AUDIO_PARAMS", "STRING",)
     RETURN_NAMES = ("audio_params", "summary",)
     FUNCTION = "execute"
-    CATEGORY = "DPICK/Plan"
+    CATEGORY = "Trope Tools/Framerate Converter/Plan"
 
     def execute(self, source_fps, target_fps, audio_mode, sample_rate=48000):
         speed_factor = target_fps / source_fps

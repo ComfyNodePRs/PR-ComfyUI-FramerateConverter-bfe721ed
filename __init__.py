@@ -1,17 +1,21 @@
 """
-ComfyUI Custom Nodes — DPICK Framerate Converter
+Trope Tools — Framerate Converter
 
-Converts the 24fps-to-25fps video framerate conversion tool into modular
-ComfyUI nodes organized by the DPICK methodology:
-  D - Discover: Analyze inputs, detect properties
-  P - Plan: Calculate parameters, build commands
-  I - Implement: Execute conversions
-  C - Check: Verify outputs
-  K - Knowledge: Metrics, reporting
+ComfyUI custom-node pack that converts video framerates using FFmpeg.
+The internal node organization follows the DPICK methodology
+(Discover, Plan, Implement, Check, Knowledge); this is purely an
+implementation detail and is not user-facing.
+
+Top-level node: Convert Framerate (drag a video onto it, pick a target fps).
+The 13 granular nodes underneath let you customise each pipeline stage.
 """
 
+import sys
+
+from .nodes._ffmpeg import FFMPEG, FFPROBE, is_available
 from .nodes.discover_probe_video import DPICK_Discover_ProbeVideo
 from .nodes.discover_detect_vfr import DPICK_Discover_DetectVFR
+from .nodes.discover_extract_media_info import DPICK_Discover_ExtractMediaInfo
 from .nodes.plan_calc_conversion import DPICK_Plan_CalcConversion
 from .nodes.plan_calc_audio import DPICK_Plan_CalcAudio
 from .nodes.plan_build_command import DPICK_Plan_BuildCommand
@@ -22,35 +26,69 @@ from .nodes.check_verify_fps import DPICK_Check_VerifyFPS
 from .nodes.check_verify_sync import DPICK_Check_VerifySync
 from .nodes.check_verify_integrity import DPICK_Check_VerifyIntegrity
 from .nodes.knowledge_quality_metrics import DPICK_Knowledge_QualityMetrics
+from .nodes.convert_framerate import DPICK_ConvertFramerate
+
+
+# Surface a clear console warning if the system ffmpeg/ffprobe binaries are
+# missing — otherwise users get a cryptic error on first conversion attempt.
+_ffmpeg_ok, _ffprobe_ok = is_available()
+if not (_ffmpeg_ok and _ffprobe_ok):
+    missing = []
+    if not _ffmpeg_ok:
+        missing.append("ffmpeg")
+    if not _ffprobe_ok:
+        missing.append("ffprobe")
+    print(
+        f"\n[Trope Tools — Framerate Converter] WARNING: {', '.join(missing)} "
+        f"not found on PATH or in common install locations.\n"
+        f"  macOS:  brew install ffmpeg\n"
+        f"  Linux:  apt install ffmpeg  (or distro equivalent)\n"
+        f"  Windows: download from https://www.gyan.dev/ffmpeg/builds/ and "
+        f"add bin/ to PATH\n"
+        f"Conversion nodes will fail until this is resolved.\n",
+        file=sys.stderr,
+    )
+
 
 NODE_CLASS_MAPPINGS = {
-    "dpick_Discover_ProbeVideo": DPICK_Discover_ProbeVideo,
-    "dpick_Discover_DetectVFR": DPICK_Discover_DetectVFR,
-    "dpick_Plan_CalcConversion": DPICK_Plan_CalcConversion,
-    "dpick_Plan_CalcAudio": DPICK_Plan_CalcAudio,
-    "dpick_Plan_BuildCommand": DPICK_Plan_BuildCommand,
-    "dpick_Plan_GenOutputPath": DPICK_Plan_GenOutputPath,
-    "dpick_Implement_Convert": DPICK_Implement_Convert,
-    "dpick_Implement_Remux": DPICK_Implement_Remux,
-    "dpick_Check_VerifyFPS": DPICK_Check_VerifyFPS,
-    "dpick_Check_VerifySync": DPICK_Check_VerifySync,
-    "dpick_Check_VerifyIntegrity": DPICK_Check_VerifyIntegrity,
-    "dpick_Knowledge_QualityMetrics": DPICK_Knowledge_QualityMetrics,
+    # Top-level one-shot
+    "trope_ConvertFramerate": DPICK_ConvertFramerate,
+    # Discover
+    "trope_ProbeVideo": DPICK_Discover_ProbeVideo,
+    "trope_DetectVFR": DPICK_Discover_DetectVFR,
+    "trope_ExtractMediaInfo": DPICK_Discover_ExtractMediaInfo,
+    # Plan
+    "trope_CalcConversion": DPICK_Plan_CalcConversion,
+    "trope_CalcAudio": DPICK_Plan_CalcAudio,
+    "trope_BuildCommand": DPICK_Plan_BuildCommand,
+    "trope_GenOutputPath": DPICK_Plan_GenOutputPath,
+    # Implement
+    "trope_Convert": DPICK_Implement_Convert,
+    "trope_Remux": DPICK_Implement_Remux,
+    # Check
+    "trope_VerifyFPS": DPICK_Check_VerifyFPS,
+    "trope_VerifySync": DPICK_Check_VerifySync,
+    "trope_VerifyIntegrity": DPICK_Check_VerifyIntegrity,
+    # Knowledge
+    "trope_QualityMetrics": DPICK_Knowledge_QualityMetrics,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "dpick_Discover_ProbeVideo": "Probe Video (DPICK)",
-    "dpick_Discover_DetectVFR": "Detect VFR (DPICK)",
-    "dpick_Plan_CalcConversion": "Calc Conversion (DPICK)",
-    "dpick_Plan_CalcAudio": "Calc Audio (DPICK)",
-    "dpick_Plan_BuildCommand": "Build FFmpeg Command (DPICK)",
-    "dpick_Plan_GenOutputPath": "Generate Output Path (DPICK)",
-    "dpick_Implement_Convert": "Convert Video (DPICK)",
-    "dpick_Implement_Remux": "Remux Video (DPICK)",
-    "dpick_Check_VerifyFPS": "Verify FPS (DPICK)",
-    "dpick_Check_VerifySync": "Verify A/V Sync (DPICK)",
-    "dpick_Check_VerifyIntegrity": "Verify Integrity (DPICK)",
-    "dpick_Knowledge_QualityMetrics": "Quality Metrics (DPICK)",
+    "trope_ConvertFramerate": "Convert Framerate",
+    "trope_ProbeVideo": "Probe Video",
+    "trope_DetectVFR": "Detect VFR",
+    "trope_ExtractMediaInfo": "Extract Media Info",
+    "trope_CalcConversion": "Calc Conversion",
+    "trope_CalcAudio": "Calc Audio",
+    "trope_BuildCommand": "Build FFmpeg Command",
+    "trope_GenOutputPath": "Generate Output Path",
+    "trope_Convert": "Run FFmpeg Conversion",
+    "trope_Remux": "Remux Container",
+    "trope_VerifyFPS": "Verify FPS",
+    "trope_VerifySync": "Verify A/V Sync",
+    "trope_VerifyIntegrity": "Verify Integrity",
+    "trope_QualityMetrics": "Quality Metrics",
 }
+
 
 __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS"]

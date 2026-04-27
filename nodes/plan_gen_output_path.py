@@ -26,7 +26,7 @@ class DPICK_Plan_GenOutputPath:
     RETURN_TYPES = ("STRING",)
     RETURN_NAMES = ("output_path",)
     FUNCTION = "execute"
-    CATEGORY = "DPICK/Plan"
+    CATEGORY = "Trope Tools/Framerate Converter/Plan"
 
     def execute(self, input_path, target_fps, output_dir=""):
         base = os.path.basename(input_path)

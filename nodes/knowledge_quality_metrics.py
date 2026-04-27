@@ -8,6 +8,8 @@ Optionally calculates VMAF (requires FFmpeg compiled with libvmaf).
 import re
 import subprocess
 
+from ._ffmpeg import FFMPEG
+
 
 class DPICK_Knowledge_QualityMetrics:
     """Calculate PSNR, SSIM, and optionally VMAF quality metrics."""
@@ -27,7 +29,7 @@ class DPICK_Knowledge_QualityMetrics:
     RETURN_TYPES = ("STRING", "FLOAT", "FLOAT",)
     RETURN_NAMES = ("metrics_report", "psnr", "ssim",)
     FUNCTION = "execute"
-    CATEGORY = "DPICK/Knowledge"
+    CATEGORY = "Trope Tools/Framerate Converter/Knowledge"
 
     def execute(self, output_path, reference_path, include_vmaf=False):
         psnr = self._calc_psnr(output_path, reference_path)
@@ -60,7 +62,7 @@ class DPICK_Knowledge_QualityMetrics:
 
     def _calc_psnr(self, output_path, reference_path):
         cmd = [
-            "ffmpeg",
+            FFMPEG,
             "-i", output_path,
             "-i", reference_path,
             "-lavfi", "psnr=stats_file=-",
@@ -77,7 +79,7 @@ class DPICK_Knowledge_QualityMetrics:
 
     def _calc_ssim(self, output_path, reference_path):
         cmd = [
-            "ffmpeg",
+            FFMPEG,
             "-i", output_path,
             "-i", reference_path,
             "-lavfi", "ssim=stats_file=-",
@@ -94,7 +96,7 @@ class DPICK_Knowledge_QualityMetrics:
 
     def _calc_vmaf(self, output_path, reference_path):
         cmd = [
-            "ffmpeg",
+            FFMPEG,
             "-i", output_path,
             "-i", reference_path,
             "-lavfi", "libvmaf",

@@ -8,6 +8,8 @@ A divergence > 0.5 fps indicates variable framerate.
 import json
 import subprocess
 
+from ._ffmpeg import FFPROBE
+
 
 class DPICK_Discover_DetectVFR:
     """Detect whether a video file has variable framerate."""
@@ -23,11 +25,11 @@ class DPICK_Discover_DetectVFR:
     RETURN_TYPES = ("BOOLEAN", "STRING",)
     RETURN_NAMES = ("is_vfr", "message",)
     FUNCTION = "execute"
-    CATEGORY = "DPICK/Discover"
+    CATEGORY = "Trope Tools/Framerate Converter/Discover"
 
     def execute(self, video_path):
         cmd = [
-            "ffprobe",
+            FFPROBE,
             "-v", "error",
             "-print_format", "json",
             "-select_streams", "v:0",

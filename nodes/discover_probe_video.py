@@ -8,6 +8,8 @@ codec info, and audio properties from a video file.
 import json
 import subprocess
 
+from ._ffmpeg import FFPROBE
+
 
 class DPICK_Discover_ProbeVideo:
     """Probe a video file and return structured metadata."""
@@ -23,11 +25,11 @@ class DPICK_Discover_ProbeVideo:
     RETURN_TYPES = ("DPICK_MEDIA_INFO", "STRING",)
     RETURN_NAMES = ("media_info", "summary",)
     FUNCTION = "execute"
-    CATEGORY = "DPICK/Discover"
+    CATEGORY = "Trope Tools/Framerate Converter/Discover"
 
     def execute(self, video_path):
         cmd = [
-            "ffprobe",
+            FFPROBE,
             "-v", "error",
             "-print_format", "json",
             "-show_entries",
@@ -60,11 +62,15 @@ class DPICK_Discover_ProbeVideo:
         fps = _parse_fraction(r_frame_rate)
         duration = float(fmt.get("duration", 0))
 
+        # nb_frames is often the literal string "N/A" on MOV/some MKV containers,
+        # so we can't rely on key presence — try to parse, fall back to duration*fps.
         frame_count = 0
-        if "nb_frames" in video_stream:
-            frame_count = int(video_stream["nb_frames"])
-        elif duration > 0 and fps > 0:
-            frame_count = int(duration * fps)
+        nb_frames_raw = video_stream.get("nb_frames")
+        try:
+            frame_count = int(nb_frames_raw)
+        except (TypeError, ValueError):
+            if duration > 0 and fps > 0:
+                frame_count = int(duration * fps)
 
         width = int(video_stream.get("width", 0))
         height = int(video_stream.get("height", 0))

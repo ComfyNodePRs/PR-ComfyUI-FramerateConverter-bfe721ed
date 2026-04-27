@@ -7,6 +7,8 @@ Stream-copies all tracks (no re-encoding) into the target container.
 import os
 import subprocess
 
+from ._ffmpeg import FFMPEG
+
 
 FORMATS = ["mov", "mp4", "mkv"]
 FORMAT_EXT = {
@@ -34,7 +36,7 @@ class DPICK_Implement_Remux:
     RETURN_TYPES = ("STRING", "BOOLEAN",)
     RETURN_NAMES = ("output_path", "success",)
     FUNCTION = "execute"
-    CATEGORY = "DPICK/Implement"
+    CATEGORY = "Trope Tools/Framerate Converter/Implement"
     OUTPUT_NODE = True
 
     def execute(self, input_path, target_format, output_dir=""):
@@ -61,7 +63,7 @@ class DPICK_Implement_Remux:
                 counter += 1
 
         cmd = [
-            "ffmpeg", "-y",
+            FFMPEG, "-y",
             "-i", input_path,
             "-c", "copy",
             output_path,

@@ -8,6 +8,8 @@ are within tolerance of each other.
 import json
 import subprocess
 
+from ._ffmpeg import FFPROBE
+
 
 class DPICK_Check_VerifySync:
     """Verify audio and video streams are synchronized."""
@@ -27,11 +29,11 @@ class DPICK_Check_VerifySync:
     RETURN_TYPES = ("BOOLEAN", "STRING",)
     RETURN_NAMES = ("passed", "message",)
     FUNCTION = "execute"
-    CATEGORY = "DPICK/Check"
+    CATEGORY = "Trope Tools/Framerate Converter/Check"
 
     def execute(self, video_path, duration_tolerance=0.05, start_tolerance=0.01):
         cmd = [
-            "ffprobe",
+            FFPROBE,
             "-v", "error",
             "-print_format", "json",
             "-show_entries", "stream=duration,start_time,codec_type",

@@ -26,7 +26,7 @@ class DPICK_Implement_Convert:
     RETURN_TYPES = ("STRING", "STRING", "BOOLEAN",)
     RETURN_NAMES = ("output_path", "ffmpeg_output", "success",)
     FUNCTION = "execute"
-    CATEGORY = "DPICK/Implement"
+    CATEGORY = "Trope Tools/Framerate Converter/Implement"
     OUTPUT_NODE = True
 
     def execute(self, command_list, expected_duration=0.0):

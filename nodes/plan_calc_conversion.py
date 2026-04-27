@@ -31,7 +31,7 @@ class DPICK_Plan_CalcConversion:
     RETURN_TYPES = ("DPICK_CONV_PARAMS", "STRING",)
     RETURN_NAMES = ("conversion_params", "summary",)
     FUNCTION = "execute"
-    CATEGORY = "DPICK/Plan"
+    CATEGORY = "Trope Tools/Framerate Converter/Plan"
 
     def execute(self, source_fps, target_fps, method,
                 input_duration=0.0, input_frame_count=0):

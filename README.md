@@ -142,7 +142,7 @@ This pack is built around two simple nodes — **Convert Framerate** and **Remux
 ## Credits
 
 - Built around [FFmpeg](https://ffmpeg.org/) — the open-source video toolkit.
-- Published by **TropeMedia**. The original desktop GUI/CLI version of this tool lives at [LaserDog80/24fps_to_25fps_converter](https://github.com/LaserDog80/24fps_to_25fps_converter).
+- Published by **TropeMedia**.
 
 ## License
 

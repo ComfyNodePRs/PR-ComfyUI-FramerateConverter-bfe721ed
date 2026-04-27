@@ -1,4 +1,6 @@
-# Trope Tools — Framerate Converter
+# Framerate Converter
+
+*Part of the Trope Tools suite — by [TropeMedia](https://github.com/LaserDog80).*
 
 Two simple ComfyUI nodes for working with video files:
 
@@ -140,8 +142,8 @@ This pack is built around two simple nodes — **Convert Framerate** and **Remux
 ## Credits
 
 - Built around [FFmpeg](https://ffmpeg.org/) — the open-source video toolkit.
-- Part of the [Trope Tools](https://github.com/LaserDog80/24fps_to_25fps_converter) suite.
+- Published by **TropeMedia**. The original desktop GUI/CLI version of this tool lives at [LaserDog80/24fps_to_25fps_converter](https://github.com/LaserDog80/24fps_to_25fps_converter).
 
 ## License
 
-MIT.
+MIT — see [LICENSE](LICENSE).

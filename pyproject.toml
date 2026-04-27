@@ -1,14 +1,20 @@
 [project]
-name = "comfyui-trope-tools-framerate-converter"
-version = "0.2.0"
-description = "Trope Tools — Framerate Converter. ComfyUI custom nodes that convert video framerates using FFmpeg, with drag-and-drop and native VIDEO type integration."
-license = "MIT"
+name = "comfyui-framerate-converter"
+version = "1.0.0"
+description = "Convert video framerates and remux containers with two simple FFmpeg-powered nodes. Drag-and-drop, no pip dependencies, chains via the VIDEO type."
+license = { file = "LICENSE" }
 requires-python = ">=3.10"
+classifiers = [
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Video :: Conversion",
+]
 
 [project.urls]
-Repository = "https://github.com/LaserDog80/24fps_to_25fps_converter"
+Repository = "https://github.com/LaserDog80/ComfyUI-FramerateConverter"
+"Bug Tracker" = "https://github.com/LaserDog80/ComfyUI-FramerateConverter/issues"
 
 [tool.comfy]
-PublisherId = "laserdog80"
-DisplayName = "Trope Tools — Framerate Converter"
+PublisherId = "TropeMedia"
+DisplayName = "Framerate Converter"
 Icon = ""

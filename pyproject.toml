@@ -15,6 +15,6 @@ Repository = "https://github.com/LaserDog80/ComfyUI-FramerateConverter"
 "Bug Tracker" = "https://github.com/LaserDog80/ComfyUI-FramerateConverter/issues"
 
 [tool.comfy]
-PublisherId = "TropeMedia"
+PublisherId = "tropemedia"
 DisplayName = "Framerate Converter"
 Icon = ""

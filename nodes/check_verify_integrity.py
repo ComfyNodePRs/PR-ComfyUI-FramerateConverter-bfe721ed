@@ -1,5 +1,5 @@
 """
-DPICK_Check_VerifyIntegrity — Verify output video is not corrupted.
+Trope_VerifyIntegrity — Verify output video is not corrupted.
 
 Performs a full decode test by running ffmpeg -f null, checking for
 decode errors in stderr output.
@@ -10,7 +10,7 @@ import subprocess
 from ._ffmpeg import FFMPEG
 
 
-class DPICK_Check_VerifyIntegrity:
+class Trope_VerifyIntegrity:
     """Verify output video file integrity via full decode test."""
 
     @classmethod
@@ -24,7 +24,7 @@ class DPICK_Check_VerifyIntegrity:
     RETURN_TYPES = ("BOOLEAN", "STRING",)
     RETURN_NAMES = ("passed", "message",)
     FUNCTION = "execute"
-    CATEGORY = "Trope Tools/Framerate Converter/Check"
+    CATEGORY = "Trope Tools/Framerate Converter/Verify"
 
     def execute(self, video_path):
         cmd = [
@@ -90,7 +90,7 @@ def _is_decode_error(line: str) -> bool:
 
 if __name__ == "__main__":
     import sys
-    node = DPICK_Check_VerifyIntegrity()
+    node = Trope_VerifyIntegrity()
     if len(sys.argv) > 1:
         passed, msg = node.execute(sys.argv[1])
         print(msg)

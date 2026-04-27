@@ -1,5 +1,5 @@
 """
-DPICK_Check_VerifySync — Verify audio/video sync in output file.
+Trope_VerifySync — Verify audio/video sync in output file.
 
 Checks that video and audio stream durations and start times
 are within tolerance of each other.
@@ -11,7 +11,7 @@ import subprocess
 from ._ffmpeg import FFPROBE
 
 
-class DPICK_Check_VerifySync:
+class Trope_VerifySync:
     """Verify audio and video streams are synchronized."""
 
     @classmethod
@@ -29,7 +29,7 @@ class DPICK_Check_VerifySync:
     RETURN_TYPES = ("BOOLEAN", "STRING",)
     RETURN_NAMES = ("passed", "message",)
     FUNCTION = "execute"
-    CATEGORY = "Trope Tools/Framerate Converter/Check"
+    CATEGORY = "Trope Tools/Framerate Converter/Verify"
 
     def execute(self, video_path, duration_tolerance=0.05, start_tolerance=0.01):
         cmd = [
@@ -103,7 +103,7 @@ class DPICK_Check_VerifySync:
 
 if __name__ == "__main__":
     import sys
-    node = DPICK_Check_VerifySync()
+    node = Trope_VerifySync()
     if len(sys.argv) > 1:
         passed, msg = node.execute(sys.argv[1])
         print(msg)

@@ -1,5 +1,5 @@
 """
-DPICK_Plan_BuildCommand — Build the FFmpeg command for framerate conversion.
+Trope_BuildCommand — Build the FFmpeg command for framerate conversion.
 
 Takes conversion parameters, audio parameters, and file paths to produce
 the complete FFmpeg command. Supports all four conversion methods.
@@ -21,7 +21,7 @@ _MINTERPOLATE_PRESETS = {
 QUALITY_PRESETS = ["fast", "medium", "high", "best"]
 
 
-class DPICK_Plan_BuildCommand:
+class Trope_BuildCommand:
     """Build the FFmpeg command for a framerate conversion."""
 
     @classmethod
@@ -30,10 +30,10 @@ class DPICK_Plan_BuildCommand:
             "required": {
                 "video_path": ("STRING", {"default": "", "multiline": False}),
                 "output_path": ("STRING", {"default": "", "multiline": False}),
-                "conversion_params": ("DPICK_CONV_PARAMS",),
+                "conversion_params": ("CONV_PARAMS",),
             },
             "optional": {
-                "audio_params": ("DPICK_AUDIO_PARAMS",),
+                "audio_params": ("AUDIO_PARAMS",),
                 "video_codec": ("STRING", {"default": "libx264"}),
                 "crf": ("INT", {"default": 18, "min": 0, "max": 51}),
                 "preset": ("STRING", {"default": "medium"}),
@@ -43,10 +43,10 @@ class DPICK_Plan_BuildCommand:
             },
         }
 
-    RETURN_TYPES = ("STRING", "DPICK_CMD_LIST",)
+    RETURN_TYPES = ("STRING", "CMD_LIST",)
     RETURN_NAMES = ("ffmpeg_command", "command_list",)
     FUNCTION = "execute"
-    CATEGORY = "Trope Tools/Framerate Converter/Plan"
+    CATEGORY = "Trope Tools/Framerate Converter/Configure"
 
     def execute(self, video_path, output_path, conversion_params,
                 audio_params=None, video_codec="libx264", crf=18,
@@ -174,7 +174,7 @@ def _command_to_string(cmd):
 
 
 if __name__ == "__main__":
-    node = DPICK_Plan_BuildCommand()
+    node = Trope_BuildCommand()
     conv_params = {
         "method": "speed_change",
         "source_fps": 24.0,

@@ -1,5 +1,5 @@
 """
-DPICK_Discover_ProbeVideo — Probe a video file and extract metadata.
+Trope_ProbeVideo — Probe a video file and extract metadata.
 
 Runs ffprobe to extract framerate, duration, frame count, resolution,
 codec info, and audio properties from a video file.
@@ -11,7 +11,7 @@ import subprocess
 from ._ffmpeg import FFPROBE
 
 
-class DPICK_Discover_ProbeVideo:
+class Trope_ProbeVideo:
     """Probe a video file and return structured metadata."""
 
     @classmethod
@@ -22,10 +22,10 @@ class DPICK_Discover_ProbeVideo:
             },
         }
 
-    RETURN_TYPES = ("DPICK_MEDIA_INFO", "STRING",)
+    RETURN_TYPES = ("MEDIA_INFO", "STRING",)
     RETURN_NAMES = ("media_info", "summary",)
     FUNCTION = "execute"
-    CATEGORY = "Trope Tools/Framerate Converter/Discover"
+    CATEGORY = "Trope Tools/Framerate Converter/Inspect"
 
     def execute(self, video_path):
         cmd = [
@@ -123,7 +123,7 @@ def _parse_fraction(fraction_str):
 
 if __name__ == "__main__":
     import sys
-    node = DPICK_Discover_ProbeVideo()
+    node = Trope_ProbeVideo()
     if len(sys.argv) > 1:
         info, summary = node.execute(sys.argv[1])
         print(summary)

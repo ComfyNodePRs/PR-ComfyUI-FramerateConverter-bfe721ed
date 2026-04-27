@@ -1,13 +1,31 @@
 """
-DPICK_Implement_Remux — Remux a video into a different container format.
+Trope_Remux — Remux a video into a different container format.
 
-Stream-copies all tracks (no re-encoding) into the target container.
+Stream-copies all tracks (no re-encoding) into the target container —
+no quality loss, just a wrapper change. VIDEO in -> VIDEO out so it
+chains naturally with Convert Framerate and ComfyUI's built-in
+Load Video / Save Video.
 """
 
+import hashlib
+import io
 import os
 import subprocess
 
 from ._ffmpeg import FFMPEG
+
+
+# These imports only succeed inside a running ComfyUI process. Guard them so
+# the module still loads for unit tests / standalone smoke tests.
+try:
+    import folder_paths
+except ImportError:
+    folder_paths = None
+
+try:
+    from comfy_api.latest import InputImpl
+except ImportError:
+    InputImpl = None
 
 
 FORMATS = ["mov", "mp4", "mkv"]
@@ -18,43 +36,39 @@ FORMAT_EXT = {
 }
 
 
-class DPICK_Implement_Remux:
-    """Remux a video file into a different container format."""
+class Trope_Remux:
+    """Change a video's container format without re-encoding."""
 
     @classmethod
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "input_path": ("STRING", {"default": "", "multiline": False}),
+                "input": ("VIDEO",),
                 "target_format": (FORMATS, {"default": "mov"}),
-            },
-            "optional": {
-                "output_dir": ("STRING", {"default": "", "multiline": False}),
             },
         }
 
-    RETURN_TYPES = ("STRING", "BOOLEAN",)
-    RETURN_NAMES = ("output_path", "success",)
+    RETURN_TYPES = ("VIDEO",)
+    RETURN_NAMES = ("output",)
     FUNCTION = "execute"
-    CATEGORY = "Trope Tools/Framerate Converter/Implement"
-    OUTPUT_NODE = True
+    CATEGORY = "Trope Tools/Framerate Converter"
 
-    def execute(self, input_path, target_format, output_dir=""):
+    def execute(self, input, target_format):
+        src_path = self._video_to_path(input)
         target_ext = FORMAT_EXT[target_format]
-        basename = os.path.basename(input_path)
+        basename = os.path.basename(src_path)
         stem, current_ext = os.path.splitext(basename)
 
-        # Skip if already in target format
+        # Already in the target container — skip the round-trip.
         if current_ext.lower() == target_ext.lower():
-            return (input_path, True,)
+            if InputImpl is None:
+                raise RuntimeError("ComfyUI VIDEO type unavailable; cannot return result.")
+            return (InputImpl.VideoFromFile(src_path),)
 
+        output_dir = folder_paths.get_input_directory() if folder_paths else os.path.dirname(src_path)
         new_name = f"{stem}_remux{target_ext}"
-        if output_dir:
-            output_path = os.path.join(output_dir, new_name)
-        else:
-            output_path = os.path.join(os.path.dirname(input_path), new_name)
+        output_path = os.path.join(output_dir, new_name)
 
-        # Collision avoidance
         if os.path.exists(output_path):
             base, ext = os.path.splitext(output_path)
             counter = 1
@@ -64,27 +78,65 @@ class DPICK_Implement_Remux:
 
         cmd = [
             FFMPEG, "-y",
-            "-i", input_path,
+            "-i", src_path,
             "-c", "copy",
             output_path,
         ]
 
         try:
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
-            if result.returncode != 0:
-                return (output_path, False,)
-            return (output_path, True,)
         except subprocess.TimeoutExpired:
-            return (output_path, False,)
+            raise RuntimeError("Remux timed out (10 minute limit)")
         except FileNotFoundError:
-            return (output_path, False,)
+            raise RuntimeError("ffmpeg not found. Is FFmpeg installed?")
+
+        if result.returncode != 0:
+            raise RuntimeError(
+                f"FFmpeg remux failed:\n{result.stderr.strip()[-500:]}"
+            )
+
+        if InputImpl is None:
+            raise RuntimeError("ComfyUI VIDEO type unavailable; cannot return result.")
+
+        return (InputImpl.VideoFromFile(output_path),)
 
     @classmethod
-    def IS_CHANGED(cls, input_path, target_format, output_dir=""):
+    def IS_CHANGED(cls, input, target_format):
         return float("NaN")
+
+    @staticmethod
+    def _video_to_path(video) -> str:
+        """Resolve a ComfyUI VIDEO object to a real file path on disk."""
+        get_source = getattr(video, "get_stream_source", None)
+        if callable(get_source):
+            src = get_source()
+        else:
+            src = video
+
+        if isinstance(src, str) and os.path.isfile(src):
+            return src
+
+        if isinstance(src, io.BytesIO):
+            src.seek(0)
+            data = src.read()
+            digest = hashlib.sha1(data).hexdigest()[:16]
+            temp_dir = (
+                folder_paths.get_input_directory() if folder_paths else "/tmp"
+            )
+            temp_path = os.path.join(temp_dir, f"trope_video_{digest}.mp4")
+            if not os.path.isfile(temp_path):
+                with open(temp_path, "wb") as f:
+                    f.write(data)
+            return temp_path
+
+        raise RuntimeError(
+            f"Remux Container could not resolve the incoming VIDEO to a "
+            f"readable file (got source type: {type(src).__name__})."
+        )
 
 
 if __name__ == "__main__":
-    node = DPICK_Implement_Remux()
-    print("Remux node loaded. Requires a real video file to test.")
+    print("Remux node loaded.")
     print(f"Supported formats: {FORMATS}")
+    print(f"folder_paths available: {folder_paths is not None}")
+    print(f"InputImpl available: {InputImpl is not None}")

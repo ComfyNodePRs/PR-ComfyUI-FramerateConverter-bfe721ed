@@ -1,5 +1,5 @@
 """
-DPICK_Plan_GenOutputPath — Generate an output file path with fps-aware naming.
+Trope_GenOutputPath — Generate an output file path with fps-aware naming.
 
 Creates an output filename following the pattern: stem_TARGETfps.ext
 Handles collision avoidance by appending _1, _2, etc.
@@ -8,7 +8,7 @@ Handles collision avoidance by appending _1, _2, etc.
 import os
 
 
-class DPICK_Plan_GenOutputPath:
+class Trope_GenOutputPath:
     """Generate an fps-aware output file path."""
 
     @classmethod
@@ -26,7 +26,7 @@ class DPICK_Plan_GenOutputPath:
     RETURN_TYPES = ("STRING",)
     RETURN_NAMES = ("output_path",)
     FUNCTION = "execute"
-    CATEGORY = "Trope Tools/Framerate Converter/Plan"
+    CATEGORY = "Trope Tools/Framerate Converter/Configure"
 
     def execute(self, input_path, target_fps, output_dir=""):
         base = os.path.basename(input_path)
@@ -57,7 +57,7 @@ class DPICK_Plan_GenOutputPath:
 
 
 if __name__ == "__main__":
-    node = DPICK_Plan_GenOutputPath()
+    node = Trope_GenOutputPath()
     result = node.execute("/videos/my_clip.mp4", 25.0)
     print(f"Output path: {result[0]}")
 

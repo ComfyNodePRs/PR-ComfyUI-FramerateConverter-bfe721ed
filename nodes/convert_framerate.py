@@ -1,8 +1,8 @@
 """
-DPICK_ConvertFramerate — One-shot framerate conversion.
+Trope_ConvertFramerate — One-shot framerate conversion.
 
-A single in/out node: VIDEO in -> VIDEO out. Wraps the whole DPICK pipeline
-(probe -> calc -> build -> execute -> verify) so it drops naturally into a
+Single in/out node: VIDEO in -> VIDEO out. Wraps the whole pipeline
+(probe -> calculate -> build -> execute) so it drops naturally into a
 Load Video -> Convert Framerate -> Save Video chain.
 """
 
@@ -10,13 +10,12 @@ import hashlib
 import io
 import os
 
-from .discover_probe_video import DPICK_Discover_ProbeVideo
-from .plan_calc_conversion import DPICK_Plan_CalcConversion, METHODS
-from .plan_calc_audio import DPICK_Plan_CalcAudio, AUDIO_MODES
-from .plan_gen_output_path import DPICK_Plan_GenOutputPath
-from .plan_build_command import DPICK_Plan_BuildCommand, QUALITY_PRESETS
-from .implement_convert import DPICK_Implement_Convert
-from .check_verify_fps import DPICK_Check_VerifyFPS
+from .discover_probe_video import Trope_ProbeVideo
+from .plan_calc_conversion import Trope_CalcConversion, METHODS
+from .plan_calc_audio import Trope_CalcAudio, AUDIO_MODES
+from .plan_gen_output_path import Trope_GenOutputPath
+from .plan_build_command import Trope_BuildCommand, QUALITY_PRESETS
+from .implement_convert import Trope_RunFFmpeg
 
 
 # These imports only succeed inside a running ComfyUI process. Guard them so
@@ -32,14 +31,14 @@ except ImportError:
     InputImpl = None
 
 
-class DPICK_ConvertFramerate:
+class Trope_ConvertFramerate:
     """One-node framerate conversion: VIDEO in, VIDEO out."""
 
     @classmethod
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "video": ("VIDEO",),
+                "input": ("VIDEO",),
                 "target_fps": ("FLOAT", {"default": 25.0, "min": 1.0, "max": 240.0, "step": 0.001}),
             },
             "optional": {
@@ -51,41 +50,41 @@ class DPICK_ConvertFramerate:
         }
 
     RETURN_TYPES = ("VIDEO",)
-    RETURN_NAMES = ("video",)
+    RETURN_NAMES = ("output",)
     FUNCTION = "execute"
     CATEGORY = "Trope Tools/Framerate Converter"
 
-    def execute(self, video, target_fps, method="speed_change",
+    def execute(self, input, target_fps, method="speed_change",
                 audio_mode="allow_shift", crf=18,
                 minterpolate_quality="high"):
-        src_path = self._video_to_path(video)
+        src_path = self._video_to_path(input)
 
-        media_info, _ = DPICK_Discover_ProbeVideo().execute(src_path)
+        media_info, _ = Trope_ProbeVideo().execute(src_path)
         source_fps = media_info["framerate"]
         sample_rate = media_info["audio_sample_rate"] or 48000
 
         # Sources without audio can't be -map'd to an audio stream.
         effective_audio_mode = "no_audio" if not media_info["has_audio"] else audio_mode
 
-        conv_params, _ = DPICK_Plan_CalcConversion().execute(
+        conv_params, _ = Trope_CalcConversion().execute(
             source_fps, target_fps, method,
             input_duration=media_info["duration"],
             input_frame_count=media_info["frame_count"],
         )
-        audio_params, _ = DPICK_Plan_CalcAudio().execute(
+        audio_params, _ = Trope_CalcAudio().execute(
             source_fps, target_fps, effective_audio_mode, sample_rate,
         )
         # Write into ComfyUI's input dir so it's sandbox-safe and can be
         # re-loaded by other nodes if needed.
         output_dir = folder_paths.get_input_directory() if folder_paths else ""
-        (out_path,) = DPICK_Plan_GenOutputPath().execute(
+        (out_path,) = Trope_GenOutputPath().execute(
             src_path, target_fps, output_dir,
         )
-        _, command_list = DPICK_Plan_BuildCommand().execute(
+        _, command_list = Trope_BuildCommand().execute(
             src_path, out_path, conv_params, audio_params,
             crf=crf, minterpolate_quality=minterpolate_quality,
         )
-        out_path, ffmpeg_output, success = DPICK_Implement_Convert().execute(command_list)
+        out_path, ffmpeg_output, success = Trope_RunFFmpeg().execute(command_list)
 
         if not success:
             raise RuntimeError(
@@ -98,7 +97,7 @@ class DPICK_ConvertFramerate:
         return (InputImpl.VideoFromFile(out_path),)
 
     @classmethod
-    def IS_CHANGED(cls, video, target_fps, **kwargs):
+    def IS_CHANGED(cls, input, target_fps, **kwargs):
         return float("NaN")
 
     @staticmethod

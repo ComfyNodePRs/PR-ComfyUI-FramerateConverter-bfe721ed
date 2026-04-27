@@ -1,7 +1,7 @@
 """
-DPICK_Implement_Convert — Execute an FFmpeg framerate conversion.
+Trope_RunFFmpeg — Execute an FFmpeg framerate conversion.
 
-Runs the FFmpeg command built by DPICK_Plan_BuildCommand and returns
+Runs the FFmpeg command built by Trope_BuildCommand and returns
 the result status, output path, and FFmpeg stderr output.
 """
 
@@ -9,14 +9,14 @@ import re
 import subprocess
 
 
-class DPICK_Implement_Convert:
+class Trope_RunFFmpeg:
     """Execute an FFmpeg conversion command."""
 
     @classmethod
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "command_list": ("DPICK_CMD_LIST",),
+                "command_list": ("CMD_LIST",),
             },
             "optional": {
                 "expected_duration": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 86400.0}),
@@ -26,7 +26,7 @@ class DPICK_Implement_Convert:
     RETURN_TYPES = ("STRING", "STRING", "BOOLEAN",)
     RETURN_NAMES = ("output_path", "ffmpeg_output", "success",)
     FUNCTION = "execute"
-    CATEGORY = "Trope Tools/Framerate Converter/Implement"
+    CATEGORY = "Trope Tools/Framerate Converter/Process"
     OUTPUT_NODE = True
 
     def execute(self, command_list, expected_duration=0.0):
@@ -58,7 +58,7 @@ class DPICK_Implement_Convert:
 
 
 if __name__ == "__main__":
-    node = DPICK_Implement_Convert()
+    node = Trope_RunFFmpeg()
     # Minimal test: just print what would run
     test_cmd = ["echo", "ffmpeg", "-y", "-i", "input.mp4", "output.mp4"]
     out_path, output, success = node.execute(test_cmd)

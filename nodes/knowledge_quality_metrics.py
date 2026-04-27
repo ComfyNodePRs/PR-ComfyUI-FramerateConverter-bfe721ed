@@ -1,5 +1,5 @@
 """
-DPICK_Knowledge_QualityMetrics — Measure video quality metrics.
+Trope_QualityMetrics — Measure video quality metrics.
 
 Calculates PSNR and SSIM between an output video and a reference video.
 Optionally calculates VMAF (requires FFmpeg compiled with libvmaf).
@@ -11,7 +11,7 @@ import subprocess
 from ._ffmpeg import FFMPEG
 
 
-class DPICK_Knowledge_QualityMetrics:
+class Trope_QualityMetrics:
     """Calculate PSNR, SSIM, and optionally VMAF quality metrics."""
 
     @classmethod
@@ -29,7 +29,7 @@ class DPICK_Knowledge_QualityMetrics:
     RETURN_TYPES = ("STRING", "FLOAT", "FLOAT",)
     RETURN_NAMES = ("metrics_report", "psnr", "ssim",)
     FUNCTION = "execute"
-    CATEGORY = "Trope Tools/Framerate Converter/Knowledge"
+    CATEGORY = "Trope Tools/Framerate Converter/Verify"
 
     def execute(self, output_path, reference_path, include_vmaf=False):
         psnr = self._calc_psnr(output_path, reference_path)
@@ -137,7 +137,7 @@ def _rate_vmaf(val):
 
 if __name__ == "__main__":
     import sys
-    node = DPICK_Knowledge_QualityMetrics()
+    node = Trope_QualityMetrics()
     if len(sys.argv) > 2:
         report, psnr, ssim = node.execute(sys.argv[1], sys.argv[2])
         print(report)

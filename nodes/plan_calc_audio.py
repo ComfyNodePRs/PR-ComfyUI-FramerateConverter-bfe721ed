@@ -1,5 +1,5 @@
 """
-DPICK_Plan_CalcAudio — Calculate audio processing parameters.
+Trope_CalcAudio — Calculate audio processing parameters.
 
 Computes the audio filter string, pitch shift, and intermediate sample
 rate for a given framerate conversion and audio handling mode.
@@ -11,7 +11,7 @@ import math
 AUDIO_MODES = ["allow_shift", "preserve_pitch", "copy", "no_audio"]
 
 
-class DPICK_Plan_CalcAudio:
+class Trope_CalcAudio:
     """Calculate audio processing parameters for framerate conversion."""
 
     @classmethod
@@ -27,10 +27,10 @@ class DPICK_Plan_CalcAudio:
             },
         }
 
-    RETURN_TYPES = ("DPICK_AUDIO_PARAMS", "STRING",)
+    RETURN_TYPES = ("AUDIO_PARAMS", "STRING",)
     RETURN_NAMES = ("audio_params", "summary",)
     FUNCTION = "execute"
-    CATEGORY = "Trope Tools/Framerate Converter/Plan"
+    CATEGORY = "Trope Tools/Framerate Converter/Configure"
 
     def execute(self, source_fps, target_fps, audio_mode, sample_rate=48000):
         speed_factor = target_fps / source_fps
@@ -81,7 +81,7 @@ class DPICK_Plan_CalcAudio:
 
 
 if __name__ == "__main__":
-    node = DPICK_Plan_CalcAudio()
+    node = Trope_CalcAudio()
     for mode in AUDIO_MODES:
         params, summary = node.execute(24.0, 25.0, mode)
         print(f"--- {mode} ---")

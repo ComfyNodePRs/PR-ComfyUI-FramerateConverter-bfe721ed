@@ -2,31 +2,29 @@
 Trope Tools — Framerate Converter
 
 ComfyUI custom-node pack that converts video framerates using FFmpeg.
-The internal node organization follows the DPICK methodology
-(Discover, Plan, Implement, Check, Knowledge); this is purely an
-implementation detail and is not user-facing.
 
 Top-level node: Convert Framerate (drag a video onto it, pick a target fps).
-The 13 granular nodes underneath let you customise each pipeline stage.
+The 13 granular nodes underneath let you customise each pipeline stage if
+you want to build your own conversion workflow.
 """
 
 import sys
 
 from .nodes._ffmpeg import FFMPEG, FFPROBE, is_available
-from .nodes.discover_probe_video import DPICK_Discover_ProbeVideo
-from .nodes.discover_detect_vfr import DPICK_Discover_DetectVFR
-from .nodes.discover_extract_media_info import DPICK_Discover_ExtractMediaInfo
-from .nodes.plan_calc_conversion import DPICK_Plan_CalcConversion
-from .nodes.plan_calc_audio import DPICK_Plan_CalcAudio
-from .nodes.plan_build_command import DPICK_Plan_BuildCommand
-from .nodes.plan_gen_output_path import DPICK_Plan_GenOutputPath
-from .nodes.implement_convert import DPICK_Implement_Convert
-from .nodes.implement_remux import DPICK_Implement_Remux
-from .nodes.check_verify_fps import DPICK_Check_VerifyFPS
-from .nodes.check_verify_sync import DPICK_Check_VerifySync
-from .nodes.check_verify_integrity import DPICK_Check_VerifyIntegrity
-from .nodes.knowledge_quality_metrics import DPICK_Knowledge_QualityMetrics
-from .nodes.convert_framerate import DPICK_ConvertFramerate
+from .nodes.discover_probe_video import Trope_ProbeVideo
+from .nodes.discover_detect_vfr import Trope_DetectVFR
+from .nodes.discover_extract_media_info import Trope_ExtractMediaInfo
+from .nodes.plan_calc_conversion import Trope_CalcConversion
+from .nodes.plan_calc_audio import Trope_CalcAudio
+from .nodes.plan_build_command import Trope_BuildCommand
+from .nodes.plan_gen_output_path import Trope_GenOutputPath
+from .nodes.implement_convert import Trope_RunFFmpeg
+from .nodes.implement_remux import Trope_Remux
+from .nodes.check_verify_fps import Trope_VerifyFPS
+from .nodes.check_verify_sync import Trope_VerifySync
+from .nodes.check_verify_integrity import Trope_VerifyIntegrity
+from .nodes.knowledge_quality_metrics import Trope_QualityMetrics
+from .nodes.convert_framerate import Trope_ConvertFramerate
 
 
 # Surface a clear console warning if the system ffmpeg/ffprobe binaries are
@@ -52,25 +50,24 @@ if not (_ffmpeg_ok and _ffprobe_ok):
 
 NODE_CLASS_MAPPINGS = {
     # Top-level one-shot
-    "trope_ConvertFramerate": DPICK_ConvertFramerate,
-    # Discover
-    "trope_ProbeVideo": DPICK_Discover_ProbeVideo,
-    "trope_DetectVFR": DPICK_Discover_DetectVFR,
-    "trope_ExtractMediaInfo": DPICK_Discover_ExtractMediaInfo,
-    # Plan
-    "trope_CalcConversion": DPICK_Plan_CalcConversion,
-    "trope_CalcAudio": DPICK_Plan_CalcAudio,
-    "trope_BuildCommand": DPICK_Plan_BuildCommand,
-    "trope_GenOutputPath": DPICK_Plan_GenOutputPath,
-    # Implement
-    "trope_Convert": DPICK_Implement_Convert,
-    "trope_Remux": DPICK_Implement_Remux,
-    # Check
-    "trope_VerifyFPS": DPICK_Check_VerifyFPS,
-    "trope_VerifySync": DPICK_Check_VerifySync,
-    "trope_VerifyIntegrity": DPICK_Check_VerifyIntegrity,
-    # Knowledge
-    "trope_QualityMetrics": DPICK_Knowledge_QualityMetrics,
+    "trope_ConvertFramerate": Trope_ConvertFramerate,
+    # Inspect
+    "trope_ProbeVideo": Trope_ProbeVideo,
+    "trope_DetectVFR": Trope_DetectVFR,
+    "trope_ExtractMediaInfo": Trope_ExtractMediaInfo,
+    # Configure
+    "trope_CalcConversion": Trope_CalcConversion,
+    "trope_CalcAudio": Trope_CalcAudio,
+    "trope_BuildCommand": Trope_BuildCommand,
+    "trope_GenOutputPath": Trope_GenOutputPath,
+    # Process
+    "trope_RunFFmpeg": Trope_RunFFmpeg,
+    "trope_Remux": Trope_Remux,
+    # Verify
+    "trope_VerifyFPS": Trope_VerifyFPS,
+    "trope_VerifySync": Trope_VerifySync,
+    "trope_VerifyIntegrity": Trope_VerifyIntegrity,
+    "trope_QualityMetrics": Trope_QualityMetrics,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -82,7 +79,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "trope_CalcAudio": "Calc Audio",
     "trope_BuildCommand": "Build FFmpeg Command",
     "trope_GenOutputPath": "Generate Output Path",
-    "trope_Convert": "Run FFmpeg Conversion",
+    "trope_RunFFmpeg": "Run FFmpeg Conversion",
     "trope_Remux": "Remux Container",
     "trope_VerifyFPS": "Verify FPS",
     "trope_VerifySync": "Verify A/V Sync",

@@ -1,5 +1,5 @@
 """
-DPICK_Discover_DetectVFR — Detect if a video has variable framerate.
+Trope_DetectVFR — Detect if a video has variable framerate.
 
 Compares r_frame_rate and avg_frame_rate from ffprobe.
 A divergence > 0.5 fps indicates variable framerate.
@@ -11,7 +11,7 @@ import subprocess
 from ._ffmpeg import FFPROBE
 
 
-class DPICK_Discover_DetectVFR:
+class Trope_DetectVFR:
     """Detect whether a video file has variable framerate."""
 
     @classmethod
@@ -25,7 +25,7 @@ class DPICK_Discover_DetectVFR:
     RETURN_TYPES = ("BOOLEAN", "STRING",)
     RETURN_NAMES = ("is_vfr", "message",)
     FUNCTION = "execute"
-    CATEGORY = "Trope Tools/Framerate Converter/Discover"
+    CATEGORY = "Trope Tools/Framerate Converter/Inspect"
 
     def execute(self, video_path):
         cmd = [
@@ -72,7 +72,7 @@ def _parse_fraction(fraction_str):
 
 if __name__ == "__main__":
     import sys
-    node = DPICK_Discover_DetectVFR()
+    node = Trope_DetectVFR()
     if len(sys.argv) > 1:
         is_vfr, msg = node.execute(sys.argv[1])
         print(f"VFR: {is_vfr}")

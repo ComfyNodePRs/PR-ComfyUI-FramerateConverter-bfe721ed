@@ -1,216 +1,48 @@
 {
-  "last_node_id": 12,
-  "last_link_id": 20,
+  "last_node_id": 2,
+  "last_link_id": 1,
   "nodes": [
     {
       "id": 1,
-      "type": "dpick_Discover_ProbeVideo",
-      "pos": [100, 200],
-      "size": [300, 100],
-      "widgets_values": ["/path/to/input_24fps.mp4"],
-      "inputs": [],
+      "type": "trope_ConvertFramerate",
+      "pos": [200, 250],
+      "size": [340, 220],
+      "widgets_values": [25.0, "speed_change", "allow_shift", 18, "high"],
+      "inputs": [
+        {"name": "input", "type": "VIDEO", "link": null}
+      ],
       "outputs": [
-        {"name": "media_info", "type": "DPICK_MEDIA_INFO", "links": [1, 5]},
-        {"name": "summary", "type": "STRING", "links": []}
+        {"name": "output", "type": "VIDEO", "links": [1]}
       ]
     },
     {
       "id": 2,
-      "type": "dpick_Discover_DetectVFR",
-      "pos": [100, 400],
-      "size": [300, 80],
-      "widgets_values": ["/path/to/input_24fps.mp4"],
-      "inputs": [],
-      "outputs": [
-        {"name": "is_vfr", "type": "BOOLEAN", "links": []},
-        {"name": "message", "type": "STRING", "links": []}
-      ]
-    },
-    {
-      "id": 3,
-      "type": "dpick_Plan_CalcConversion",
-      "pos": [500, 150],
-      "size": [300, 120],
-      "widgets_values": [24.0, 25.0, "speed_change", 0.0, 0],
+      "type": "trope_Remux",
+      "pos": [620, 250],
+      "size": [320, 110],
+      "widgets_values": ["mov"],
       "inputs": [
-        {"name": "source_fps", "type": "FLOAT", "link": null},
-        {"name": "target_fps", "type": "FLOAT", "link": null},
-        {"name": "method", "type": "STRING", "link": null}
+        {"name": "input", "type": "VIDEO", "link": 1}
       ],
       "outputs": [
-        {"name": "conversion_params", "type": "DPICK_CONV_PARAMS", "links": [2]},
-        {"name": "summary", "type": "STRING", "links": []}
-      ]
-    },
-    {
-      "id": 4,
-      "type": "dpick_Plan_CalcAudio",
-      "pos": [500, 350],
-      "size": [300, 120],
-      "widgets_values": [24.0, 25.0, "allow_shift", 48000],
-      "inputs": [],
-      "outputs": [
-        {"name": "audio_params", "type": "DPICK_AUDIO_PARAMS", "links": [3]},
-        {"name": "summary", "type": "STRING", "links": []}
-      ]
-    },
-    {
-      "id": 5,
-      "type": "dpick_Plan_GenOutputPath",
-      "pos": [500, 550],
-      "size": [300, 100],
-      "widgets_values": ["/path/to/input_24fps.mp4", 25.0, ""],
-      "inputs": [],
-      "outputs": [
-        {"name": "output_path", "type": "STRING", "links": [4]}
-      ]
-    },
-    {
-      "id": 6,
-      "type": "dpick_Plan_BuildCommand",
-      "pos": [900, 250],
-      "size": [350, 180],
-      "widgets_values": ["/path/to/input_24fps.mp4", "", "libx264", 18, "medium", "aac", "192k", "high"],
-      "inputs": [
-        {"name": "video_path", "type": "STRING", "link": null},
-        {"name": "output_path", "type": "STRING", "link": 4},
-        {"name": "conversion_params", "type": "DPICK_CONV_PARAMS", "link": 2},
-        {"name": "audio_params", "type": "DPICK_AUDIO_PARAMS", "link": 3}
-      ],
-      "outputs": [
-        {"name": "ffmpeg_command", "type": "STRING", "links": []},
-        {"name": "command_list", "type": "DPICK_CMD_LIST", "links": [6]}
-      ]
-    },
-    {
-      "id": 7,
-      "type": "dpick_Implement_Convert",
-      "pos": [1350, 250],
-      "size": [300, 100],
-      "widgets_values": [0.0],
-      "inputs": [
-        {"name": "command_list", "type": "DPICK_CMD_LIST", "link": 6}
-      ],
-      "outputs": [
-        {"name": "output_path", "type": "STRING", "links": [7, 8, 9]},
-        {"name": "ffmpeg_output", "type": "STRING", "links": []},
-        {"name": "success", "type": "BOOLEAN", "links": []}
-      ]
-    },
-    {
-      "id": 8,
-      "type": "dpick_Check_VerifyFPS",
-      "pos": [1750, 100],
-      "size": [300, 100],
-      "widgets_values": [25.0, 0.001],
-      "inputs": [
-        {"name": "video_path", "type": "STRING", "link": 7}
-      ],
-      "outputs": [
-        {"name": "passed", "type": "BOOLEAN", "links": []},
-        {"name": "actual_fps", "type": "FLOAT", "links": []},
-        {"name": "message", "type": "STRING", "links": []}
-      ]
-    },
-    {
-      "id": 9,
-      "type": "dpick_Check_VerifySync",
-      "pos": [1750, 280],
-      "size": [300, 100],
-      "widgets_values": [0.05, 0.01],
-      "inputs": [
-        {"name": "video_path", "type": "STRING", "link": 8}
-      ],
-      "outputs": [
-        {"name": "passed", "type": "BOOLEAN", "links": []},
-        {"name": "message", "type": "STRING", "links": []}
-      ]
-    },
-    {
-      "id": 10,
-      "type": "dpick_Check_VerifyIntegrity",
-      "pos": [1750, 460],
-      "size": [300, 80],
-      "widgets_values": [],
-      "inputs": [
-        {"name": "video_path", "type": "STRING", "link": 9}
-      ],
-      "outputs": [
-        {"name": "passed", "type": "BOOLEAN", "links": []},
-        {"name": "message", "type": "STRING", "links": []}
-      ]
-    },
-    {
-      "id": 11,
-      "type": "dpick_Implement_Remux",
-      "pos": [100, 600],
-      "size": [300, 100],
-      "widgets_values": ["/path/to/some_video.mp4", "mov", ""],
-      "inputs": [],
-      "outputs": [
-        {"name": "output_path", "type": "STRING", "links": []},
-        {"name": "success", "type": "BOOLEAN", "links": []}
-      ]
-    },
-    {
-      "id": 12,
-      "type": "dpick_Knowledge_QualityMetrics",
-      "pos": [2150, 250],
-      "size": [350, 100],
-      "widgets_values": [false],
-      "inputs": [
-        {"name": "output_path", "type": "STRING", "link": null},
-        {"name": "reference_path", "type": "STRING", "link": null}
-      ],
-      "outputs": [
-        {"name": "metrics_report", "type": "STRING", "links": []},
-        {"name": "psnr", "type": "FLOAT", "links": []},
-        {"name": "ssim", "type": "FLOAT", "links": []}
+        {"name": "output", "type": "VIDEO", "links": []}
       ]
     }
   ],
   "links": [
-    [1, 1, 0, 3, 0, "DPICK_MEDIA_INFO"],
-    [2, 3, 0, 6, 2, "DPICK_CONV_PARAMS"],
-    [3, 4, 0, 6, 3, "DPICK_AUDIO_PARAMS"],
-    [4, 5, 0, 6, 1, "STRING"],
-    [5, 1, 0, 4, 0, "DPICK_MEDIA_INFO"],
-    [6, 6, 1, 7, 0, "DPICK_CMD_LIST"],
-    [7, 7, 0, 8, 0, "STRING"],
-    [8, 7, 0, 9, 0, "STRING"],
-    [9, 7, 0, 10, 0, "STRING"]
+    [1, 1, 0, 2, 0, "VIDEO"]
   ],
   "groups": [
     {
-      "title": "1. Discover — Analyze Input",
-      "bounding": [50, 130, 400, 400],
+      "title": "Wire Load Video → Convert Framerate → Remux Container → Save Video",
+      "bounding": [150, 180, 820, 350],
       "color": "#3f789e"
-    },
-    {
-      "title": "2. Plan — Configure Conversion",
-      "bounding": [450, 80, 400, 600],
-      "color": "#2e7d32"
-    },
-    {
-      "title": "3. Implement — Execute",
-      "bounding": [1300, 180, 350, 220],
-      "color": "#e65100"
-    },
-    {
-      "title": "4. Check — Verify Output",
-      "bounding": [1700, 30, 400, 550],
-      "color": "#6a1b9a"
-    },
-    {
-      "title": "5. Knowledge — Quality (Optional)",
-      "bounding": [2100, 180, 450, 220],
-      "color": "#004d40"
     }
   ],
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.7,
+      "scale": 0.9,
       "offset": [0, 0]
     }
   },

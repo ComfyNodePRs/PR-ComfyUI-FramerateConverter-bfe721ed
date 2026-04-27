@@ -1,5 +1,5 @@
 """
-DPICK_Plan_CalcConversion — Calculate conversion parameters.
+Trope_CalcConversion — Calculate conversion parameters.
 
 Given source and target framerates plus a conversion method, computes
 speed factor, PTS factor, duration change, and expected output metrics.
@@ -11,7 +11,7 @@ import math
 METHODS = ["speed_change", "frame_drop", "frame_blend", "minterpolate"]
 
 
-class DPICK_Plan_CalcConversion:
+class Trope_CalcConversion:
     """Calculate framerate conversion parameters."""
 
     @classmethod
@@ -28,10 +28,10 @@ class DPICK_Plan_CalcConversion:
             },
         }
 
-    RETURN_TYPES = ("DPICK_CONV_PARAMS", "STRING",)
+    RETURN_TYPES = ("CONV_PARAMS", "STRING",)
     RETURN_NAMES = ("conversion_params", "summary",)
     FUNCTION = "execute"
-    CATEGORY = "Trope Tools/Framerate Converter/Plan"
+    CATEGORY = "Trope Tools/Framerate Converter/Configure"
 
     def execute(self, source_fps, target_fps, method,
                 input_duration=0.0, input_frame_count=0):
@@ -85,7 +85,7 @@ class DPICK_Plan_CalcConversion:
 
 
 if __name__ == "__main__":
-    node = DPICK_Plan_CalcConversion()
+    node = Trope_CalcConversion()
     params, summary = node.execute(24.0, 25.0, "speed_change",
                                    input_duration=120.0, input_frame_count=2880)
     print(summary)

@@ -1,19 +1,19 @@
 """
-DPICK_Discover_ExtractMediaInfo — Pull scalar fields out of a DPICK_MEDIA_INFO dict.
+Trope_ExtractMediaInfo — Pull scalar fields out of a MEDIA_INFO dict.
 
 Lets ProbeVideo's output flow as scalars into CalcConversion / CalcAudio /
 GenOutputPath without retyping source_fps, duration, etc.
 """
 
 
-class DPICK_Discover_ExtractMediaInfo:
-    """Unpack a DPICK_MEDIA_INFO dict into typed scalar outputs."""
+class Trope_ExtractMediaInfo:
+    """Unpack a MEDIA_INFO dict into typed scalar outputs."""
 
     @classmethod
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "media_info": ("DPICK_MEDIA_INFO",),
+                "media_info": ("MEDIA_INFO",),
             },
         }
 
@@ -26,7 +26,7 @@ class DPICK_Discover_ExtractMediaInfo:
         "has_audio", "audio_sample_rate", "video_path",
     )
     FUNCTION = "execute"
-    CATEGORY = "Trope Tools/Framerate Converter/Discover"
+    CATEGORY = "Trope Tools/Framerate Converter/Inspect"
 
     def execute(self, media_info):
         return (
@@ -47,5 +47,5 @@ if __name__ == "__main__":
         "frame_count": 2877, "width": 1920, "height": 1080,
         "has_audio": True, "audio_sample_rate": 48000,
     }
-    out = DPICK_Discover_ExtractMediaInfo().execute(sample)
+    out = Trope_ExtractMediaInfo().execute(sample)
     print(out)

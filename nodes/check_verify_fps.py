@@ -1,5 +1,5 @@
 """
-DPICK_Check_VerifyFPS — Verify that output video has the expected framerate.
+Trope_VerifyFPS — Verify that output video has the expected framerate.
 
 Runs ffprobe on the output file and compares r_frame_rate against
 the target fps with a configurable tolerance (default ±0.001).
@@ -11,7 +11,7 @@ import subprocess
 from ._ffmpeg import FFPROBE
 
 
-class DPICK_Check_VerifyFPS:
+class Trope_VerifyFPS:
     """Verify output video framerate matches target."""
 
     @classmethod
@@ -29,7 +29,7 @@ class DPICK_Check_VerifyFPS:
     RETURN_TYPES = ("BOOLEAN", "FLOAT", "STRING",)
     RETURN_NAMES = ("passed", "actual_fps", "message",)
     FUNCTION = "execute"
-    CATEGORY = "Trope Tools/Framerate Converter/Check"
+    CATEGORY = "Trope Tools/Framerate Converter/Verify"
 
     def execute(self, video_path, target_fps, tolerance=0.001):
         cmd = [
@@ -79,7 +79,7 @@ def _parse_fraction(fraction_str):
 
 if __name__ == "__main__":
     import sys
-    node = DPICK_Check_VerifyFPS()
+    node = Trope_VerifyFPS()
     if len(sys.argv) > 2:
         passed, actual, msg = node.execute(sys.argv[1], float(sys.argv[2]))
         print(msg)

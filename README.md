@@ -1,93 +1,147 @@
 # Trope Tools — Framerate Converter
 
-ComfyUI custom-node pack that converts video framerates using FFmpeg. Drop a video onto the **Convert Framerate** node, pick a target fps, and you're done. Wires natively into ComfyUI's built-in **Load Video** / **Save Video** nodes via the `VIDEO` type.
+Two simple ComfyUI nodes for working with video files:
 
-## Quick start
+- **Convert Framerate** — change a video's frame rate (24 → 25, 30 → 25, anything to anything).
+- **Remux Container** — change a video's container (`.mov` ↔ `.mp4` ↔ `.mkv`) without re-encoding, so no quality loss.
 
-1. **Install FFmpeg** (system dependency — see below).
-2. Place this folder in your ComfyUI `custom_nodes/` directory (or symlink it).
+Both nodes use ComfyUI's standard `VIDEO` type, so you can chain them together or wire them into the built-in **Load Video** / **Save Video** nodes.
+
+## What they do
+
+### Convert Framerate
+Converts videos between any common framerates — 24, 25, 30, 60 fps and anything in between. Useful for:
+
+- **Film → PAL** (24 → 25 fps)
+- **NTSC film → PAL** (23.976 → 25 fps)
+- **PAL → film** (25 → 24 fps)
+- **NTSC → PAL** (30 / 29.97 → 25 fps)
+- Slowing 60 fps footage to 30 fps
+- Anything else FFmpeg can do
+
+Audio stays in sync. Quality stays high. You don't need to know any FFmpeg.
+
+### Remux Container
+Swaps the container format around the same video and audio streams — no re-encoding, no quality loss, runs in seconds even on long files. Useful for:
+
+- Putting an `.mp4` inside a `.mov` so it imports cleanly into Final Cut / Resolve
+- Moving footage out of `.mkv` for editors that don't read it
+- Standardising deliverables to a single container
+
+## Install (the easy way)
+
+### Option 1 — ComfyUI Manager (recommended)
+
+1. Open ComfyUI Manager.
+2. Search for **Trope Tools — Framerate Converter**.
+3. Click **Install**.
+4. Restart ComfyUI.
+
+### Option 2 — Manual
+
+1. Find your ComfyUI `custom_nodes/` folder.
+2. Drop this folder inside it.
 3. Restart ComfyUI.
-4. Right-click canvas → **Add Node → Trope Tools → Framerate Converter → Convert Framerate**.
-5. Drag a video onto the node. Set `target_fps`. Hit Queue Prompt.
 
-The converted file lands in `~/comfyui/input/` named `<original>_<targetfps>fps.mp4`.
+### One thing you need separately: FFmpeg
 
-## Install
+This node uses FFmpeg under the hood — it's a free tool you install once and forget about.
 
-### FFmpeg (required)
-
-| OS | Command |
+| Your computer | What to type / do |
 |---|---|
-| macOS | `brew install ffmpeg` |
-| Ubuntu/Debian | `sudo apt install ffmpeg` |
-| Windows | Download from [gyan.dev/ffmpeg/builds](https://www.gyan.dev/ffmpeg/builds/) and add `bin/` to PATH |
+| **Mac** | Open Terminal, paste `brew install ffmpeg`, hit enter. (Don't have Homebrew? Get it at [brew.sh](https://brew.sh).) |
+| **Windows** | Download the build from [gyan.dev/ffmpeg/builds](https://www.gyan.dev/ffmpeg/builds/), unzip it, and add the `bin/` folder to your PATH. ([Step-by-step guide](https://phoenixnap.com/kb/ffmpeg-windows).) |
+| **Linux** | `sudo apt install ffmpeg` (or your distro's equivalent). |
 
-The pack auto-detects FFmpeg via `PATH` and falls back to common install locations on each OS. If neither `ffmpeg` nor `ffprobe` is found, a clear warning is printed to the ComfyUI console at startup.
+If FFmpeg isn't installed, the ComfyUI console shows a clear warning when it starts up — so you'll know.
 
-### No pip dependencies
+**No `pip install` needed.** This pack uses only Python's standard library.
 
-This pack uses only the Python standard library plus FFmpeg — no `pip install` step.
+## How to use it
 
-### macOS desktop app: Full Disk Access (optional)
-
-The ComfyUI desktop app runs sandboxed. By default it can only read/write inside `~/comfyui/`. If you want to convert files anywhere on disk:
-
-**System Settings → Privacy & Security → Full Disk Access → +** → add `ComfyUI.app`, then restart it.
-
-If you stick to the drag-onto-the-node workflow (canonical), this is not needed — videos are uploaded into `~/comfyui/input/` automatically.
-
-## Recommended workflow
+The simplest possible workflow:
 
 ```
-[Load Video]  ──VIDEO──►  [Convert Framerate]  ──VIDEO──►  [Save Video]
+[Load Video]  →  [Convert Framerate]  →  [Save Video]
 ```
 
-- `Load Video` (built-in) — drag/upload your source clip.
-- `Convert Framerate` (this pack) — set `target_fps` (default 25.0), pick a `method` and `audio_mode`.
-- `Save Video` (built-in) — saves to `~/comfyui/output/`.
+1. Right-click the canvas → **Add Node → Trope Tools → Framerate Converter → Convert Framerate**.
+2. Connect a **Load Video** node (any source) into the `input` slot.
+3. Set `target_fps` (default is 25.0 — change it to whatever you need).
+4. Connect `output` to a **Save Video** node.
+5. Hit **Queue Prompt**.
 
-You can also skip `Save Video` entirely — `Convert Framerate` already writes a converted file to `~/comfyui/input/` as a side effect.
+That's it. The converted video saves to `~/comfyui/output/`.
 
-## Conversion methods
+You can also skip Save Video — Convert Framerate already drops a converted file into `~/comfyui/input/` named `<original>_<targetfps>fps.mp4`.
 
-| Method | What it does | Best for |
+### Chaining the two nodes together
+
+Because both nodes use the `VIDEO` type, you can wire them directly:
+
+```
+[Load Video]  →  [Convert Framerate]  →  [Remux Container]  →  [Save Video]
+```
+
+This lets you change the framerate **and** the container in a single pass — for example, "take this 24 fps `.mp4` and give me a 25 fps `.mov`."
+
+## The settings (only if you want to tweak)
+
+The defaults work for most jobs. If you want to fine-tune:
+
+### `method` — how the conversion is done
+
+| Method | What it does | When to use it |
 |---|---|---|
-| `speed_change` (default) | Adjusts playback speed (PTS), preserves all frames | Small fps changes (24↔25, 23.976↔24) |
-| `frame_drop` | Drops frames to hit target fps | High → low (e.g. 60→30) |
-| `frame_blend` | Blends adjacent frames | Smoother low → high than drop |
-| `minterpolate` | Motion-compensated interpolation (4 quality presets) | Highest-quality up-conversion, slow |
+| **speed_change** *(default)* | Adjusts playback speed slightly, keeps every frame | Small fps changes like 24 ↔ 25 — gives the cleanest result |
+| **frame_drop** | Drops or duplicates frames | Big jumps like 60 → 30 fps |
+| **frame_blend** | Blends adjacent frames together | Smoother than frame_drop, slight ghosting |
+| **minterpolate** | AI-style motion interpolation | Highest quality up-conversion, but slow |
 
-## Audio modes (speed_change only)
+### `audio_mode` — how the audio is handled (only matters with `speed_change`)
 
-| Mode | Effect |
+| Mode | What happens |
 |---|---|
-| `allow_shift` (default) | Audio plays at new speed; pitch shifts (~+0.7 semitones for 24→25) |
-| `preserve_pitch` | Audio re-sampled to keep original pitch at new speed |
-| `copy` | Original audio passed through (will desync — only for testing) |
-| `no_audio` | Strip audio entirely |
+| **allow_shift** *(default)* | Audio plays at the new speed; pitch shifts a tiny bit (~0.7 semitones for 24→25). Most people can't hear it. |
+| **preserve_pitch** | Audio is re-pitched so it sounds the same as the original. |
+| **copy** | Original audio is kept untouched (will go out of sync — only useful for tests). |
+| **no_audio** | Strips audio entirely. |
 
-## Granular nodes
+### `crf` — quality dial
 
-If you want to inspect or tweak each stage, the 13 internal nodes live under **Trope Tools / Framerate Converter / {Discover, Plan, Implement, Check, Knowledge}**. They follow the DPICK methodology:
+Number from 0 (huge file, perfect quality) to 51 (tiny file, awful quality). Default is **18**, which looks essentially identical to source. Lower = better.
 
-- **Discover** — Probe Video, Detect VFR, Extract Media Info
-- **Plan** — Calc Conversion, Calc Audio, Build FFmpeg Command, Generate Output Path
-- **Implement** — Run FFmpeg Conversion, Remux Container
-- **Check** — Verify FPS, Verify A/V Sync, Verify Integrity
-- **Knowledge** — Quality Metrics (PSNR / SSIM / VMAF)
+## Mac users — about Full Disk Access
 
-## Troubleshooting
+The ComfyUI desktop app on Mac is sandboxed. By default it can only read/write inside `~/comfyui/`. If you want to convert a video sitting somewhere else on your computer:
 
-**"ffmpeg not found" on startup** — install FFmpeg (above) and restart ComfyUI.
+**System Settings → Privacy & Security → Full Disk Access → +** → add **ComfyUI.app** → restart it.
 
-**"No such file or directory"** — the path probably has stray spaces or the file is outside ComfyUI's sandbox. Use the upload widget (drag the file onto the node) instead of typing a path.
+If you're happy dragging files into the Load Video node (the normal way), you don't need to do this at all.
 
-**Audio out of sync after conversion** — try `audio_mode: preserve_pitch`. If still desyncing, the source may be variable-framerate; run **Detect VFR** first.
+## Help, something's wrong
 
-**Converted file looks lower-quality** — lower the `crf` value (default 18). 14 is near-source, 0 is fully lossless.
+**"ffmpeg not found" warning when ComfyUI starts**
+You haven't installed FFmpeg yet — see the install section above.
+
+**"No such file or directory"**
+The video file path probably has weird characters in it, or it's outside ComfyUI's sandbox. Use the upload widget on Load Video instead of typing a path.
+
+**Audio is out of sync after conversion**
+Try setting `audio_mode` to `preserve_pitch`. If it's still off, your source video might have a variable framerate (some phone recordings do this) — you'd need to convert it to a constant framerate first.
+
+**Output looks lower-quality than the source**
+Lower the `crf` number. 14 is near-source quality, 0 is fully lossless (much bigger files).
+
+## More than two nodes?
+
+This pack is built around two simple nodes — **Convert Framerate** and **Remux Container** — which is what 99% of people need. Underneath, there are 12 smaller building-block nodes (Probe Video, Calc Conversion, Run FFmpeg, Verify FPS, etc.) you can use to build custom workflows if you want fine-grained control. They're tucked away under the **Trope Tools / Framerate Converter / Inspect, Configure, Process, Verify** menus. **Most users will never need them.**
 
 ## Credits
 
-- Methodology: DPICK (Discover, Plan, Implement, Check, Knowledge)
-- FFmpeg by the FFmpeg developers
-- Built for the [Trope Tools](https://github.com/LaserDog80/24fps_to_25fps_converter) suite
+- Built around [FFmpeg](https://ffmpeg.org/) — the open-source video toolkit.
+- Part of the [Trope Tools](https://github.com/LaserDog80/24fps_to_25fps_converter) suite.
+
+## License
+
+MIT.
